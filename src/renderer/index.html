@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:;" />
+  <title>CodeDesk</title>
+  <link rel="stylesheet" href="../../node_modules/@xterm/xterm/css/xterm.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="titlebar">
+    <div class="brand"><span class="spark">✻</span> CodeDesk</div>
+    <div class="cwd" id="cwd" title=""></div>
+    <div class="actions">
+      <span class="status" id="status"></span>
+      <button id="btn-folder" title="Mở thư mục (⌘O)">Mở thư mục</button>
+      <button id="btn-restart" title="Chạy lại (⇧⌘R)">Chạy lại</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="terminal"></div>
+
+    <!-- Màn hình chào: chọn thư mục -->
+    <section class="overlay" id="welcome" hidden>
+      <div class="card">
+        <div class="logo">✻</div>
+        <h1>Chào mừng đến CodeDesk</h1>
+        <p class="muted">Chọn thư mục project để bắt đầu một phiên Claude Code.</p>
+        <button class="primary" id="btn-pick">Chọn thư mục…</button>
+        <div id="recent-wrap" hidden>
+          <h2>Gần đây</h2>
+          <ul id="recent"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Nhập token -->
+    <section class="overlay" id="token" hidden>
+      <form class="card" id="token-form" autocomplete="off">
+        <div class="logo">✻</div>
+        <h1>Nhập token</h1>
+        <p class="muted">
+          Trên một máy đã đăng nhập Claude Code, chạy <code>claude setup-token</code>
+          rồi dán token vào đây. Token được mã hoá bằng Keychain và chỉ lưu trên máy này.
+        </p>
+        <input type="password" id="token-input" placeholder="sk-ant-oat01-…" spellcheck="false" />
+        <div class="error" id="token-error"></div>
+        <div class="row">
+          <button type="button" id="token-cancel" hidden>Huỷ</button>
+          <button type="submit" class="primary">Lưu token</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="../../node_modules/@xterm/xterm/lib/xterm.js"></script>
+  <script src="../../node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>
+  <script src="../../node_modules/@xterm/addon-web-links/lib/addon-web-links.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>
