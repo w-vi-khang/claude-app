@@ -3,61 +3,98 @@
 <head>
   <meta charset="utf-8" />
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:;" />
+        content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: https:;" />
   <title>CodeDesk</title>
-  <link rel="stylesheet" href="../../node_modules/@xterm/xterm/css/xterm.css" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="titlebar">
-    <div class="brand"><span class="spark">✻</span> CodeDesk</div>
-    <div class="cwd" id="cwd" title=""></div>
-    <div class="actions">
-      <span class="status" id="status"></span>
-      <button id="btn-folder" title="Mở thư mục (⌘O)">Mở thư mục</button>
-      <button id="btn-restart" title="Chạy lại (⇧⌘R)">Chạy lại</button>
-    </div>
-  </header>
+  <div class="app" id="app">
+    <!-- Thanh bên -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top drag"></div>
+      <button class="new-session" id="btn-new">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
+        Phiên mới
+      </button>
+      <div class="sidebar-label">Gần đây</div>
+      <nav class="session-list" id="session-list"></nav>
+      <div class="sidebar-foot">
+        <button class="ghost small" id="btn-token">Đổi token</button>
+      </div>
+    </aside>
 
-  <main>
-    <div id="terminal"></div>
+    <!-- Khu vực chính -->
+    <section class="main">
+      <header class="topbar drag">
+        <button class="icon-btn no-drag" id="btn-sidebar" title="Ẩn/hiện thanh bên (⌘B)">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="2" /><path d="M6 3v10" /></svg>
+        </button>
+        <div class="topbar-title" id="title">Phiên mới</div>
+      </header>
 
-    <!-- Màn hình chào: chọn thư mục -->
-    <section class="overlay" id="welcome" hidden>
-      <div class="card">
-        <div class="logo">✻</div>
-        <h1>Chào mừng đến CodeDesk</h1>
-        <p class="muted">Chọn thư mục project để bắt đầu một phiên Claude Code.</p>
-        <button class="primary" id="btn-pick">Chọn thư mục…</button>
-        <div id="recent-wrap" hidden>
-          <h2>Gần đây</h2>
-          <ul id="recent"></ul>
+      <div class="scroller" id="scroller">
+        <div class="thread" id="thread"></div>
+        <div class="empty" id="empty">
+          <div class="empty-mark">✻</div>
+          <h1 id="greeting">Hôm nay mình làm gì?</h1>
+          <p class="muted">Mô tả việc cần làm. Claude sẽ đọc code, chạy lệnh và sửa file trong thư mục bạn chọn.</p>
+        </div>
+      </div>
+
+      <!-- Ô soạn tin -->
+      <div class="composer-wrap">
+        <div class="composer" id="composer">
+          <textarea id="input" rows="1" placeholder="Nhắn cho Claude…  (Enter để gửi, Shift+Enter xuống dòng)"></textarea>
+          <div class="composer-bar">
+            <button class="chip" id="btn-folder" title="Chọn thư mục làm việc (⌘O)">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5.5A1.5 1.5 0 0 1 3.5 4H6l1.5 1.5h5A1.5 1.5 0 0 1 14 7v4.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z" /></svg>
+              <span id="folder-label">Không chọn thư mục</span>
+            </button>
+            <select class="chip" id="mode" title="Chế độ quyền">
+              <option value="default">Hỏi trước khi làm</option>
+              <option value="acceptEdits">Tự chấp nhận sửa file</option>
+              <option value="plan">Lập kế hoạch</option>
+              <option value="bypassPermissions">Bỏ qua mọi quyền</option>
+            </select>
+            <div class="spacer"></div>
+            <select class="chip" id="model" title="Model">
+              <option value="">Model mặc định</option>
+              <option value="opus">Opus</option>
+              <option value="sonnet">Sonnet</option>
+              <option value="haiku">Haiku</option>
+            </select>
+            <button class="send" id="btn-send" title="Gửi (Enter)">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" /></svg>
+            </button>
+            <button class="send stop" id="btn-stop" title="Dừng (Esc)" hidden>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="1.5" /></svg>
+            </button>
+          </div>
         </div>
       </div>
     </section>
+  </div>
 
-    <!-- Nhập token -->
-    <section class="overlay" id="token" hidden>
-      <form class="card" id="token-form" autocomplete="off">
-        <div class="logo">✻</div>
-        <h1>Nhập token</h1>
-        <p class="muted">
-          Trên một máy đã đăng nhập Claude Code, chạy <code>claude setup-token</code>
-          rồi dán token vào đây. Token được mã hoá bằng Keychain và chỉ lưu trên máy này.
-        </p>
-        <input type="password" id="token-input" placeholder="sk-ant-oat01-…" spellcheck="false" />
-        <div class="error" id="token-error"></div>
-        <div class="row">
-          <button type="button" id="token-cancel" hidden>Huỷ</button>
-          <button type="submit" class="primary">Lưu token</button>
-        </div>
-      </form>
-    </section>
-  </main>
+  <!-- Nhập token -->
+  <section class="overlay" id="token" hidden>
+    <form class="card" id="token-form" autocomplete="off">
+      <div class="empty-mark">✻</div>
+      <h1>Nhập token</h1>
+      <p class="muted">
+        Trên máy đã đăng nhập Claude Code, chạy <code>claude setup-token</code> rồi dán token vào đây.
+        Token được mã hoá bằng Keychain và chỉ lưu trên máy này.
+      </p>
+      <input type="password" id="token-input" placeholder="sk-ant-oat01-…" spellcheck="false" />
+      <div class="error" id="token-error"></div>
+      <div class="row">
+        <button type="button" class="ghost" id="token-cancel" hidden>Huỷ</button>
+        <button type="submit" class="primary">Lưu token</button>
+      </div>
+    </form>
+  </section>
 
-  <script src="../../node_modules/@xterm/xterm/lib/xterm.js"></script>
-  <script src="../../node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>
-  <script src="../../node_modules/@xterm/addon-web-links/lib/addon-web-links.js"></script>
+  <script src="../../node_modules/marked/lib/marked.umd.js"></script>
+  <script src="../../node_modules/dompurify/dist/purify.min.js"></script>
   <script src="renderer.js"></script>
 </body>
 </html>
