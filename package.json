@@ -1,8 +1,8 @@
 {
   "name": "codedesk",
   "productName": "CodeDesk",
-  "version": "0.3.0",
-  "description": "App macOS giao diện chat kiểu Claude Code, chạy trên Claude Agent SDK, xác thực bằng CLAUDE_CODE_OAUTH_TOKEN",
+  "version": "0.4.0",
+  "description": "App macOS giao diện kiểu Claude Code desktop, chạy trên Claude Agent SDK, xác thực bằng token đăng ký hoặc API key",
   "main": "src/main.js",
   "private": true,
   "engines": {

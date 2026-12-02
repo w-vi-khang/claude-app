@@ -1,35 +1,71 @@
 # CodeDesk
 
-App macOS (.app) có giao diện chat giống Claude Code desktop: thanh bên liệt kê các phiên, khung hội thoại, ô soạn tin, thẻ hỏi quyền. App xác thực bằng token từ `claude setup-token`, nên không cần đăng nhập qua trình duyệt.
+App macOS (.app) giao diện giống Claude Code desktop, chạy trên **Claude Agent SDK** chính thức. SDK kèm sẵn bản Claude Code native, nên bạn có đúng các công cụ, system prompt, `CLAUDE.md`, MCP, plugin, skill và settings như Claude Code.
 
-Bên dưới, app dùng **Claude Agent SDK** chính thức. SDK kèm sẵn bản Claude Code native, nên bạn có đúng các công cụ (Read, Edit, Bash, Grep, WebFetch…), cùng system prompt, `CLAUDE.md`, MCP, skills và settings như Claude Code. Token được truyền qua biến `CLAUDE_CODE_OAUTH_TOKEN`.
+Đăng nhập bằng một trong hai cách:
+
+| Cách | Lấy ở đâu | Tính phí |
+|---|---|---|
+| **Token đăng ký** | Chạy `claude setup-token` trên máy đã đăng nhập Claude Code | Theo hạn mức gói Pro/Max |
+| **API key** | Tự tạo tại console.anthropic.com → API Keys | Theo lượng token dùng |
+
+Thông tin đăng nhập được mã hoá bằng Keychain của macOS và chỉ lưu trên máy.
 
 ## Tính năng
 
-- **Không bắt chọn thư mục:** nhập token xong là chat được ngay. Nếu không chọn thư mục, app tự tạo thư mục tạm `~/CodeDesk/<ngày-giờ>`, giống tuỳ chọn "No folder" của Claude Code desktop. Muốn làm việc trên project thì bấm chip thư mục (⌘O).
-- **Trả lời hiện dần theo thời gian thực**, hiển thị markdown. Phần suy nghĩ của Claude được thu gọn, bấm để mở.
-- **Mỗi lần dùng công cụ hiện thành một dòng** (Bash, Read, Edit…), bấm để xem chi tiết. Lệnh Edit hiện dạng diff đỏ/xanh, TodoWrite hiện dạng danh sách việc.
-- **Hỏi quyền ngay trong hội thoại:** Từ chối / Luôn cho phép / Cho phép.
-- **Câu hỏi từ Claude** (AskUserQuestion) và **duyệt kế hoạch** (Plan mode) hiện thành thẻ để bạn trả lời.
-- **Chế độ quyền:** Hỏi trước khi làm / Tự chấp nhận sửa file / Lập kế hoạch / Bỏ qua mọi quyền.
-- **Chọn model:** mặc định / Opus / Sonnet / Haiku. Có thể đổi giữa chừng.
-- **Danh sách phiên gần đây** dùng chung với Claude Code CLI: phiên tạo trong terminal cũng hiện ở đây và mở lại được.
-- **Phím tắt:**
-  - Esc: dừng Claude
-  - ⌘N: phiên mới
-  - ⇧⌘N: cửa sổ mới
-  - ⌘B: ẩn/hiện thanh bên
-- **Giao diện sáng/tối** tự theo cài đặt của macOS.
-- **Token được mã hoá** bằng `safeStorage` (khoá nằm trong macOS Keychain).
+**Hội thoại**
+- Câu trả lời hiện dần theo thời gian thực, hiển thị markdown, có nút Copy trên mỗi khối code. Phần suy nghĩ của Claude được thu gọn.
+- Mỗi lần Claude dùng công cụ (Bash, Read, Edit, Grep, WebFetch, Agent, Skill…) hiện thành một dòng có trạng thái và thời gian chạy. Lệnh Edit/Write hiện dạng diff, TodoWrite hiện dạng checklist.
+- Thẻ **hỏi quyền** (Từ chối / Luôn cho phép / Cho phép), **câu hỏi từ Claude** và **duyệt kế hoạch** (Plan mode).
+- **Đính kèm:** dán hoặc kéo thả ảnh. Kéo thả file khác sẽ chèn `@đường-dẫn`.
+- Gõ **`/`** để gợi ý lệnh, gồm lệnh có sẵn, lệnh của plugin và skill.
+- Gõ **`@`** để gợi ý file trong project (dùng `git ls-files` hoặc quét thư mục).
+- **Khôi phục file** (rewind): đưa các file về trạng thái trước một tin nhắn bất kỳ trong phiên đang chạy.
+- **Thông báo macOS** khi Claude làm xong hoặc cần bạn cho phép mà bạn đang ở cửa sổ khác.
 
-## Yêu cầu trên Mac
+**Điều khiển**
+- **Model:** danh sách lấy trực tiếp từ Claude Code, đổi được giữa phiên.
+- **Effort:** low / medium / high / xhigh / max (tự ẩn mức mà model không hỗ trợ).
+- **Chế độ quyền:** Hỏi trước / Tự chấp nhận sửa / Lập kế hoạch / Bỏ qua quyền. ⇧Tab để chuyển nhanh.
+- **Thư mục:** tuỳ chọn. Nếu không chọn, app tự tạo `~/CodeDesk/<ngày-giờ>`.
 
-1. Node.js 20 trở lên (`brew install node`)
-2. Token: trên máy đã đăng nhập Claude Code, chạy `claude setup-token` rồi copy token
+**Phiên**
+- Thanh bên nhóm theo Hôm nay / Hôm qua / 7 ngày / Cũ hơn, có tìm kiếm (⌘K), đổi tên, xoá.
+- Dùng chung lịch sử với Claude Code CLI: phiên tạo trong terminal cũng mở được ở đây.
 
-Không cần cài riêng Claude Code CLI vì SDK đã kèm sẵn. Cũng không cần Python, Xcode hay node-gyp.
+**Thay đổi & git** (⇧⌘D)
+- Khung bên phải liệt kê file thay đổi chưa commit kèm số dòng +/−, bấm để xem diff, nhấp đúp để mở file.
+- Hiện nhánh git trên thanh tiêu đề.
+- Thư mục không dùng git: liệt kê các file Claude đã sửa trong phiên.
 
-## Cài đặt: một lệnh, ra app dùng hằng ngày
+**Usage & context** (bấm vào ô Usage/Context trên thanh tiêu đề, hoặc gõ `/usage`)
+- Giới hạn 5 giờ, 7 ngày, theo model và extra usage, kèm thời điểm đặt lại (khi dùng token đăng ký).
+- Context đang dùng, chia theo từng loại, có nút `/compact`.
+- Chi phí ước tính của phiên.
+
+**Cài đặt** (⌘,)
+- **Tài khoản:** kiểu đăng nhập, email, gói, phiên bản Claude Code; đổi hoặc xoá token/API key.
+- **MCP:** trạng thái từng server, bật/tắt, kết nối lại, thêm/gỡ server.
+- **Plugin & skill:** plugin đã cài (bật/tắt/gỡ), tìm và cài plugin từ marketplace, thêm/cập nhật marketplace, xem skill đang nạp.
+- **Lệnh Claude:** chạy bất kỳ lệnh `claude …` không tương tác (vd `plugin list`, `mcp add-json …`).
+
+## Phím tắt
+
+| Phím | Tác dụng |
+|---|---|
+| Enter / Shift+Enter | Gửi / xuống dòng |
+| Esc | Dừng Claude, đóng popup |
+| ⇧Tab | Đổi chế độ quyền |
+| ⌘N / ⇧⌘N | Phiên mới / cửa sổ mới |
+| ⌘O | Chọn thư mục |
+| ⌘K | Tìm phiên |
+| ⌘B | Ẩn/hiện thanh bên |
+| ⇧⌘D | Ẩn/hiện khung thay đổi |
+| ⌘, | Cài đặt |
+
+## Cài đặt trên Mac
+
+Yêu cầu: Node.js 20 trở lên (`brew install node`). Nên có `git` (Xcode Command Line Tools) để dùng khung thay đổi.
 
 ```bash
 git clone https://github.com/w-vi-khang/claude-app.git
@@ -37,14 +73,7 @@ cd claude-app
 ./scripts/build-mac.sh        # hoặc: npm run app
 ```
 
-Script sẽ làm lần lượt:
-
-1. Cài thư viện
-2. Đóng gói `CodeDesk.app` đúng chip của máy (arm64 hoặc x64)
-3. Ký ad-hoc và gỡ cờ cách ly (quarantine) để macOS không chặn
-4. Cài app vào `/Applications` (hoặc `~/Applications` nếu không có quyền) rồi mở app
-
-App nặng khoảng 600 MB, vì có kèm Electron và bản Claude Code native.
+Script cài thư viện, đóng gói `CodeDesk.app` đúng chip của máy, ký ad-hoc, cài vào `/Applications` (hoặc `~/Applications`) rồi mở app. App nặng khoảng 600 MB vì có kèm Electron và bản Claude Code native.
 
 Muốn cập nhật lên bản mới:
 
@@ -52,36 +81,41 @@ Muốn cập nhật lên bản mới:
 cd claude-app && git pull && ./scripts/build-mac.sh
 ```
 
-### Lệnh khác
+Lệnh khác:
 
 ```bash
-npm start      # chạy thử khi sửa code (không đóng gói)
-npm run dist   # tạo file .dmg trong dist/ để gửi sang máy khác
+npm start      # chạy thử khi sửa code
+npm run dist   # tạo file .dmg trong dist/
 ```
 
-## App nằm ở đâu
+## App và dữ liệu nằm ở đâu
 
-- Bản đã cài: `/Applications/CodeDesk.app` (hoặc `~/Applications/CodeDesk.app`)
-- Bản build gốc: `dist/mac-arm64/CodeDesk.app` (Apple Silicon) hoặc `dist/mac/CodeDesk.app` (Intel)
-- Token: `~/Library/Application Support/CodeDesk/token.bin` (đã mã hoá)
+- App: `/Applications/CodeDesk.app` (hoặc `~/Applications/CodeDesk.app`)
+- Thông tin đăng nhập (đã mã hoá): `~/Library/Application Support/CodeDesk/auth.bin`
+- Lịch sử phiên, plugin, MCP, skill: `~/.claude/` (dùng chung với Claude Code CLI)
 - Thư mục tạm của các phiên không chọn thư mục: `~/CodeDesk/`
 
-## Icon
+## Còn thiếu so với Claude Code desktop
 
-Icon gốc nằm ở `build/icon.svg`, bản PNG 1024×1024 ở `build/icon.png`. Muốn đổi icon thì thay `build/icon.png` (ảnh vuông, nền trong suốt) rồi build lại. Nếu Dock vẫn hiện icon cũ do macOS lưu cache, chạy `killall Dock`.
+- Terminal và trình duyệt preview tích hợp
+- Tạo worktree, nhánh, commit và PR ngay trên giao diện (vẫn nhờ Claude làm được qua chat)
+- Phiên chạy trên cloud, Remote Control
+- Ký và notarize bởi Apple, tự cập nhật
+- Đăng nhập trực tiếp bằng tài khoản claude.ai (app dùng token hoặc API key thay thế)
 
-## Thư viện đang dùng
+## Thư viện
 
 | Thư viện | Phiên bản |
 |---|---|
 | Electron | 45.3.4 |
 | electron-builder | 26.18.0 |
-| @anthropic-ai/claude-agent-sdk | 0.3.327 |
+| @anthropic-ai/claude-agent-sdk (Claude Code 2.1.327) | 0.3.327 |
 | marked | 18.2.1 |
 | DOMPurify | 3.4.18 |
 
 ## Lưu ý
 
-- Token này tính vào gói đăng ký của chính bạn. Chỉ dùng cho bản thân, không chia sẻ hay phát hành app kèm token.
-- Nếu báo lỗi 401 hoặc "OAuth token": token sai hoặc đã hết hạn. Chạy lại `claude setup-token` rồi bấm **Đổi token**.
+- Token đăng ký tính vào gói của chính bạn. Chỉ dùng cho bản thân, không chia sẻ hay phát hành app kèm token.
+- Lỗi 401 nghĩa là token hoặc API key sai hay đã hết hạn. Vào Cài đặt → Tài khoản để đổi.
 - Chế độ "Bỏ qua mọi quyền" cho phép Claude chạy lệnh và sửa file mà không hỏi. Chỉ dùng trong thư mục bạn chấp nhận rủi ro.
+- Plugin và MCP server bên thứ ba chạy code trên máy bạn. Chỉ cài từ nguồn bạn tin tưởng.

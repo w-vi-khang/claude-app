@@ -1,4 +1,4 @@
-const { contextBridge, ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 function on(channel, cb) {
   const handler = (_e, payload) => cb(payload);
@@ -6,23 +6,52 @@ function on(channel, cb) {
   return () => ipcRenderer.removeListener(channel, handler);
 }
 
+const invoke = (ch) => (arg) => ipcRenderer.invoke(ch, arg);
+
 contextBridge.exposeInMainWorld('codedesk', {
-  hasToken: () => ipcRenderer.invoke('token:has'),
-  saveToken: (token) => ipcRenderer.invoke('token:save', token),
+  // xác thực
+  getAuth: invoke('auth:get'),
+  saveAuth: invoke('auth:save'),
+  clearAuth: invoke('auth:clear'),
 
-  pickFolder: () => ipcRenderer.invoke('folder:pick'),
-  scratchFolder: () => ipcRenderer.invoke('folder:scratch'),
-  revealFolder: (dir) => ipcRenderer.invoke('folder:reveal', dir),
+  // thư mục & file
+  pickFolder: invoke('folder:pick'),
+  scratchFolder: invoke('folder:scratch'),
+  reveal: invoke('folder:reveal'),
+  openFile: invoke('file:open'),
+  listFiles: invoke('files:list'),
+  gitInfo: invoke('git:info'),
+  gitDiff: invoke('git:diff'),
+  pathForFile: (file) => { try { return webUtils.getPathForFile(file); } catch { return ''; } },
 
-  listSessions: () => ipcRenderer.invoke('sessions:list'),
+  // phiên
+  listSessions: invoke('sessions:list'),
   sessionMessages: (id, cwd) => ipcRenderer.invoke('sessions:messages', { id, cwd }),
+  renameSession: invoke('sessions:rename'),
+  deleteSession: invoke('sessions:delete'),
 
-  send: (opts) => ipcRenderer.invoke('chat:send', opts),
-  reset: () => ipcRenderer.invoke('chat:reset'),
-  interrupt: () => ipcRenderer.invoke('chat:interrupt'),
-  setModel: (model) => ipcRenderer.invoke('chat:set-model', model),
-  setMode: (mode) => ipcRenderer.invoke('chat:set-mode', mode),
+  // chat
+  send: invoke('chat:send'),
+  reset: invoke('chat:reset'),
+  interrupt: invoke('chat:interrupt'),
+  setModel: invoke('chat:set-model'),
+  setMode: invoke('chat:set-mode'),
+  setEffort: invoke('chat:set-effort'),
+  contextUsage: invoke('chat:context'),
+  rewind: invoke('chat:rewind'),
+  confirmRewind: invoke('chat:confirm-rewind'),
   replyPermission: (reply) => ipcRenderer.send('chat:permission-reply', reply),
+
+  // tài khoản, usage, MCP, plugin, CLI
+  loadMeta: invoke('meta:load'),
+  usage: invoke('usage:get'),
+  mcpStatus: invoke('mcp:status'),
+  mcpToggle: invoke('mcp:toggle'),
+  mcpReconnect: invoke('mcp:reconnect'),
+  listPlugins: invoke('plugins:list'),
+  reloadPlugins: invoke('plugins:reload'),
+  runCli: invoke('cli:run'),
+
   setTitle: (title) => ipcRenderer.send('window:title', title),
 
   onEvent: (cb) => on('chat:event', cb),
