@@ -16,34 +16,53 @@ CodeDesk không tự gọi API Claude. Nó chỉ là "vỏ" cửa sổ: chạy l
 
 ## Yêu cầu trên Mac
 
-1. Node.js 18 trở lên (`brew install node`)
-2. Xcode Command Line Tools để build node-pty (`xcode-select --install`)
-3. Claude Code CLI:
+1. Node.js 20 trở lên (`brew install node`)
+2. Claude Code CLI:
    ```bash
    curl -fsSL https://claude.ai/install.sh | bash
    ```
-4. Token: trên máy đã đăng nhập Claude Code, chạy `claude setup-token` rồi copy token
+3. Token: trên máy đã đăng nhập Claude Code, chạy `claude setup-token` rồi copy token
 
-## Chạy thử và build
+Không cần Python, Xcode hay node-gyp: `node-pty` 1.1.0 có sẵn bản build cho cả Apple Silicon và Intel.
+
+## Cài đặt: một lệnh, ra app dùng hằng ngày
 
 ```bash
 git clone https://github.com/w-vi-khang/claude-app.git
 cd claude-app
-npm install          # tự rebuild node-pty cho Electron
-npm start            # chạy thử không cần đóng gói
-npm run dist         # tạo .app + .dmg trong thư mục dist/
+./scripts/build-mac.sh        # hoặc: npm run app
 ```
 
-Kết quả:
+Script sẽ làm lần lượt:
 
-- `dist/mac-arm64/CodeDesk.app` (Apple Silicon) hoặc `dist/mac/CodeDesk.app` (Intel)
-- `dist/CodeDesk-0.1.0-arm64.dmg`
+1. Cài thư viện
+2. Đóng gói `CodeDesk.app` đúng chip của máy (arm64 hoặc x64)
+3. Ký ad-hoc và gỡ cờ cách ly (quarantine) để macOS không chặn
+4. Cài app vào `/Applications` (hoặc `~/Applications` nếu không có quyền) rồi mở app
 
-App chưa được ký (code sign). Lần đầu mở, macOS có thể chặn. Hãy click phải vào app → **Open**, hoặc chạy:
+Từ đó, mở **CodeDesk** bằng Spotlight hoặc Launchpad như mọi app khác. Bạn cũng có thể kéo app vào Dock. Không cần mở Terminal nữa.
+
+Muốn cập nhật lên bản mới:
 
 ```bash
-xattr -cr /Applications/CodeDesk.app
+cd claude-app && git pull && ./scripts/build-mac.sh
 ```
+
+### Lệnh khác
+
+```bash
+npm start      # chạy thử khi sửa code (không đóng gói)
+npm run dist   # tạo file .dmg trong dist/ để gửi sang máy khác
+```
+
+## Thư viện đang dùng
+
+| Thư viện | Phiên bản |
+|---|---|
+| Electron | 45.3.4 |
+| electron-builder | 26.18.0 |
+| node-pty (N-API, có bản build sẵn) | 1.1.0 |
+| @xterm/xterm | 6.0.0 |
 
 ## Sử dụng
 
