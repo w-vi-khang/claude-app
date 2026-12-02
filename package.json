@@ -34,7 +34,11 @@
     "asarUnpack": [
       "node_modules/node-pty/**/*"
     ],
+    "directories": {
+      "buildResources": "build"
+    },
     "mac": {
+      "icon": "build/icon.png",
       "category": "public.app-category.developer-tools",
       "target": [
         "dmg"

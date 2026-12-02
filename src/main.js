@@ -249,6 +249,11 @@ ipcMain.on('window:title', (e, title) => {
 
 // ---------- App lifecycle ----------
 app.whenReady().then(() => {
+  // Khi chạy `npm start` (chưa đóng gói), hiện icon của app trên Dock thay cho icon Electron.
+  if (process.platform === 'darwin' && !app.isPackaged && app.dock) {
+    const icon = path.join(__dirname, '..', 'build', 'icon.png');
+    if (fs.existsSync(icon)) app.dock.setIcon(icon);
+  }
   buildMenu();
   createWindow();
   app.on('activate', () => {

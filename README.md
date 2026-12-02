@@ -55,6 +55,12 @@ npm start      # chạy thử khi sửa code (không đóng gói)
 npm run dist   # tạo file .dmg trong dist/ để gửi sang máy khác
 ```
 
+## Icon
+
+Icon gốc nằm ở `build/icon.svg`, bản PNG 1024×1024 ở `build/icon.png`. Khi đóng gói, electron-builder tự chuyển PNG sang `.icns`. Muốn đổi icon thì thay `build/icon.png` (PNG vuông, tối thiểu 512×512, nền trong suốt) rồi chạy lại `./scripts/build-mac.sh`.
+
+macOS có thể còn giữ icon cũ trong cache. Nếu vậy, chạy `killall Dock`.
+
 ## Thư viện đang dùng
 
 | Thư viện | Phiên bản |
